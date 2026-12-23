@@ -22,8 +22,10 @@
 - **离线安装**：下载上方 ZIP 安装包，在同一页面选择「上传 ZIP」，无需解压。
 
 ```text
-https://github.com/shutong-queyue/dsh-tavern-context-lab
+https://github.com/shutong-queyue/dsh-tavern-context-lab/tree/v0.5.1
 ```
+
+上面的地址固定安装 0.5.1。只粘贴仓库首页地址时，酒馆会优先选择 GitHub 标为最新正式版的版本。
 
 安装完成后重启 DSH，从侧栏或设置打开「上下文优化」。如果面板没有记录，请检查酒馆是否保留请求记录，并在下一次正常生成正文后刷新。
 
