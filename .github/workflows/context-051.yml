@@ -1,0 +1,28 @@
+name: Publish verified context v0.5.1
+on:
+  push:
+    branches: [publish-context-051-1979dfd]
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'shutong-queyue/dsh-tavern-context-lab' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Publish existing verified tag only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: shutong-queyue/dsh-tavern-context-lab
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v0.5.1" --jq .object.sha)" = 1979dfd502ba1b16e74d193aa6e52563c5d8134d
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v0.5.0
+          gh release create v0.5.1 --verify-tag --latest --title '上下文优化 v0.5.1 · 兼容 DSH Tavern 3.7.0' --notes-file - <<'NOTES'
+          修复 DSH Tavern 3.7.0 缺少旧版开局模块时插件无法加载的问题。兼容普通开场、表单开场和仅含初始变量的开场；无法确认来源时保留原文。六项优化仍默认关闭。
+
+          在「设置 → DSH Tavern → 插件」粘贴 `https://github.com/shutong-queyue/dsh-tavern-context-lab` 安装，或[下载 v0.5.1 ZIP](https://github.com/shutong-queyue/dsh-tavern-context-lab/archive/refs/tags/v0.5.1.zip)直接上传。可覆盖安装 v0.5.0，安装后重启酒馆。需要酒馆插件接口版本 7。
+
+          开启完整变量后，符合条件的变量会随正文请求发往所选模型服务。分享请求截图前请先遮盖私人内容。
+          NOTES
