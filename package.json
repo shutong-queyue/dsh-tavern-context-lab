@@ -2,7 +2,7 @@
   "name": "dsh-tavern-context-lab",
   "title": "上下文优化",
   "description": "按存档管理上下文，核对实际输入与逐楼变化。六项优化默认关闭，需自行勾选。",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "exports": {
     ".": "./index.mjs",

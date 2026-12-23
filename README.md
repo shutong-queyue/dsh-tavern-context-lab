@@ -2,11 +2,17 @@
 
 **看清每一楼发给模型的内容，再决定哪些重复信息可以省掉。**
 
-[下载 v0.5.0 安装包](https://codeload.github.com/shutong-queyue/dsh-tavern-context-lab/zip/refs/tags/v0.5.0) · [版本说明](https://github.com/shutong-queyue/dsh-tavern-context-lab/releases/tag/v0.5.0) · [反馈问题](https://github.com/shutong-queyue/dsh-tavern-context-lab/issues)
+[下载 v0.5.1 安装包](https://codeload.github.com/shutong-queyue/dsh-tavern-context-lab/zip/refs/tags/v0.5.1) · [版本说明](https://github.com/shutong-queyue/dsh-tavern-context-lab/releases/tag/v0.5.1) · [反馈问题](https://github.com/shutong-queyue/dsh-tavern-context-lab/issues)
 
 一楼剧情生成了好几次请求，哪些在写正文，哪些在结算变量？世界书的同一段内容是不是每轮都在发？这个插件把酒馆的请求记录按楼层整理，方便你查原文、看耗时、对比优化前后的输入量。
 
 **六项优化默认全部关闭。** 只想查看记录，安装后就能用，不必开启任何优化。
+
+## v0.5.1 兼容更新
+
+修复了在 DSH Tavern 3.7.0 中因缺少旧版开局模块而加载失败的问题。新版不再强制依赖该模块，并补充了对仅含初始变量的占位开场的核对。遇到无法确认的旧版开局消息，插件会保留原文。
+
+已安装 v0.5.0 的用户可直接覆盖安装，重启后在设置中确认版本为 **0.5.1**。无需手工修改酒馆文件。
 
 ## 安装
 

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {isDeepStrictEqual as equal} from 'node:util'
-import {delta,background,mark,handled,extractCardMvuVisibility,hasMvuVisibilityRules,withModHidden,sessionSeedTrajectoryMessages} from './host.mjs'
+import {delta,background,mark,handled,extractCardMvuVisibility,hasMvuVisibilityRules,withModHidden,matchesLegacyOpening} from './host.mjs'
 import {text,size,auditBack} from './core.mjs'
 const stage='dsh-context-lab/v4',hash=x=>createHash('sha256').update(x).digest('hex'),single=m=>m?.content?.length===1&&m.content[0].type==='text',set=(m,s)=>({...m,content:[{...m.content[0],text:s}]}),value=m=>m.variables?.[m.swipeId||0]?.stat_data
 export const config=(data,id)=>data?.games?.[id]??Array(6).fill(false)
@@ -52,8 +52,10 @@ export function front(c,ms,flags){
  const normal=ms.findLastIndex(m=>m.role==='user'&&m.source?.kind==='user'),seed=normal<0&&prev.greeting&&pi===0
  const idx=seed?ms.findLastIndex(m=>m.role==='user'&&m.source?.form==='synthetic-trajectory'&&m.source.kind==='plugin:dsh-tavern'):normal,u=ms[idx],before=ms[idx-1]
  if(idx<1||!single(u)||before?.role!=='assistant'||ms.slice(idx+1).some(m=>m.role==='user'))return
- if(seed){if(before.source?.model!=='synthetic-trajectory'||!text(u).startsWith(sessionSeedTrajectoryMessages('')[2].text)||history.slice(1).some(m=>m.role==='user'&&(!m.text||!text(u).includes(m.text))))return}
- else if(!u.source.rpcId||(!prev.greeting&&((before.source?.tavernStoryTurn!=null?before.source.tavernStoryTurn!==prev.turn:history.filter(m=>m.role==='assistant'&&m.text===text(before)).length!==1)||!prev.text||prev.text!==text(before)))||(prev.greeting&&before.source?.model!=='synthetic-trajectory'&&text(before)!==prev.text)||history.slice(pi+1).some(m=>m.role==='user'&&m.source?.rpcId!==u.source.rpcId))return
+ // 仅初值或界面开场在新版酒馆中可能以全角空格占位。核对本局原生开场标识和本轮玩家输入。
+ const placeholder=()=>pi===0&&prev.greeting===true&&prev.text===''&&c.openingText==='\u3000'&&single(before)&&text(before)===c.openingText&&before.source?.kind==='model'&&before.source.provider==='dsh-tavern'&&before.source.model==='character-card'&&typeof c.id==='string'&&!!c.id&&before.id==='tavern-opening:'+hash(c.id)&&history.length===2&&history[1].role==='user'&&history[1].source?.rpcId===u.source.rpcId
+ if(seed){if(before.source?.model!=='synthetic-trajectory'||!matchesLegacyOpening(text(u))||history.slice(1).some(m=>m.role==='user'&&(!m.text||!text(u).includes(m.text))))return}
+ else if(!u.source.rpcId||(!prev.greeting&&((before.source?.tavernStoryTurn!=null?before.source.tavernStoryTurn!==prev.turn:history.filter(m=>m.role==='assistant'&&m.text===text(before)).length!==1)||!prev.text||prev.text!==text(before)))||(prev.greeting&&before.source?.model!=='synthetic-trajectory'&&text(before)!==prev.text&&!placeholder())||history.slice(pi+1).some(m=>m.role==='user'&&m.source?.rpcId!==u.source.rpcId))return
  const head={...c,messages:history.slice(0,pi+1)},current=text(u),unique=(s,x)=>!!x&&s.includes(x)&&s.indexOf(x)===s.lastIndexOf(x),savings=Array(6).fill(0),changes=[0,0,0,0,0,0],out=ms.slice(),prior=packets(ms)
  const {data,payload,source,reason}=snapshot(c,prev),allowed=!!payload
  if(prior.length&&(!allowed||prior.length!==1||prior[0].index!==idx+1||!unique(current,payload)))return
